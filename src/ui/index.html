@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <meta name="description" content="Browse recent posts from Patreon creators in Kemono.">
+  <title>Kemono — Patreon Explorer</title>
+  <link rel="icon" href="/creator-ribbon.webp" type="image/webp">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#favorites" aria-label="Kemono home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Kemono <small>Patreon Explorer</small></span>
+      </a>
+      <nav class="navigation" aria-label="Workspace">
+        <a class="nav-link" href="#favorites" aria-current="page">
+          <span class="icon icon-star" aria-hidden="true">★</span>
+          Favorites
+        </a>
+        <a class="nav-link" href="#explore">
+          <span class="icon icon-compass" aria-hidden="true"></span>
+          Explore
+        </a>
+        <a class="nav-link" href="#recent">
+          <span class="icon icon-clock" aria-hidden="true"></span>
+          Recent searches
+        </a>
+        <a class="nav-link" href="#ignore-rules">
+          <span class="icon icon-rule" aria-hidden="true"></span>
+          Ignore rules
+        </a>
+      </nav>
+      <a class="provider-link" href="https://www.patreon.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Patreon">
+        Patreon <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main id="main" class="main-content" tabindex="-1">
+      <p id="creator-storage-error" class="rule-error" role="alert" hidden></p>
+      <div id="favorites-view">
+        <section class="hero favorites-hero" aria-labelledby="favorites-title">
+          <div class="hero-copy">
+            <h1 id="favorites-title">Favorites</h1>
+            <p class="hero-description">The latest posts from the Patreon creators you’ve saved.</p>
+          </div>
+        </section>
+        <section class="favorites-creators" id="favorites-creators" aria-labelledby="saved-title" hidden>
+          <div class="section-heading">
+            <h2 id="saved-title">Saved creators</h2>
+            <a class="secondary-button" href="#explore">Find creators <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="favorites-list" id="favorites-list"></ul>
+        </section>
+        <div class="feed-state favorites-empty" id="favorites-empty">
+          <div class="empty-art" aria-hidden="true"><span class="empty-icon"><span class="icon icon-star">☆</span></span></div>
+          <h2>No favorite creators yet</h2>
+          <p>Find a creator in Explore and choose Favorite to add their posts here.</p>
+          <a class="text-button" href="#explore">Explore creators <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="favorites-feed" hidden></div>
+      </div>
+
+      <div id="explore-view" hidden>
+        <section class="hero explore-hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 id="hero-title">Explore</h1>
+            <p class="hero-description">Look up any Patreon creator and browse their latest posts.</p>
+          </div>
+        </section>
+
+        <section class="search-panel" aria-labelledby="search-title">
+          <div class="search-heading">
+            <span class="section-icon" aria-hidden="true"><span class="icon icon-search"></span></span>
+            <div>
+              <h2 id="search-title">Find a creator</h2>
+              <p>Enter a Patreon username or profile link.</p>
+            </div>
+          </div>
+
+          <form id="creator-form">
+            <div class="input-shell">
+              <span class="icon icon-link" aria-hidden="true"></span>
+              <input id="creator" name="creator" aria-label="Patreon username or profile link" placeholder="Username or patreon.com/creator" required maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <kbd aria-hidden="true">/</kbd>
+            </div>
+            <div class="select-shell">
+              <select id="limit" name="limit" aria-label="Number of posts">
+                <option value="5">5 posts</option>
+                <option value="10" selected>10 posts</option>
+                <option value="20">20 posts</option>
+                <option value="50">50 posts</option>
+                <option value="100">100 posts</option>
+              </select>
+            </div>
+            <button type="submit" class="primary-button" id="load-button">
+              <span id="load-label">Load posts</span><span id="load-icon" aria-hidden="true">→</span>
+            </button>
+          </form>
+        </section>
+
+        <div id="explore-creator" class="creator-bar" hidden>
+          <div class="creator-source">
+            <span class="section-icon" aria-hidden="true"><span class="icon icon-patreon"></span></span>
+            <a id="creator-profile" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <button type="button" class="secondary-button favorite-button" id="favorite-creator" aria-pressed="false">
+            <span class="icon icon-star" aria-hidden="true">☆</span><span>Favorite</span>
+          </button>
+        </div>
+        <div id="explore-feed"></div>
+      </div>
+
+      <section id="recent-view" class="recent-view" aria-labelledby="recent-title" hidden>
+        <div class="section-heading">
+          <div>
+            <h1 id="recent-title">Recent searches</h1>
+            <p>Revisit creators you’ve looked up on this browser.</p>
+          </div>
+          <button type="button" class="secondary-button" id="clear-history" hidden>Clear history</button>
+        </div>
+        <div id="recent-list" class="recent-list"></div>
+        <div id="recent-empty" class="feed-state">
+          <div class="empty-art" aria-hidden="true"><span class="empty-icon"><span class="icon icon-clock"></span></span></div>
+          <h2>No recent searches</h2>
+          <p>Creators you look up will appear here.</p>
+          <a class="text-button" href="#explore">Explore creators <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="visually-hidden" id="history-announcement" role="status"></p>
+      </section>
+      <section id="ignore-rules-view" class="rules-view" aria-labelledby="rules-title" hidden>
+        <div class="section-heading">
+          <div>
+            <h1 id="rules-title">Ignore rules</h1>
+            <p>Collapse posts whose titles match a word, show name, or regular expression.</p>
+          </div>
+        </div>
+        <form id="rule-form" class="rules-form" novalidate>
+          <div class="rule-field">
+            <label for="rule-type">Match type</label>
+            <div class="select-shell">
+              <select id="rule-type" name="type">
+                <option value="word">Word or phrase</option>
+                <option value="regex">Regular expression</option>
+              </select>
+            </div>
+          </div>
+          <div class="rule-field rule-pattern">
+            <label for="rule-pattern">Pattern</label>
+            <div class="input-shell">
+              <input id="rule-pattern" name="pattern" placeholder="e.g. The Apothecary Diaries" required maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="rule-error">
+            </div>
+          </div>
+          <button type="submit" class="primary-button">Add rule</button>
+          <p id="rule-error" class="rule-error" role="alert" hidden></p>
+        </form>
+        <div class="rules-saved">
+          <h2>Saved rules</h2>
+          <p id="rules-empty" class="rules-empty">Your saved rules will appear here.</p>
+          <ul id="rules-list" class="rules-list"></ul>
+        </div>
+        <p class="visually-hidden" id="rules-announcement" role="status"></p>
+      </section>
+      <p class="visually-hidden" id="favorites-announcement" role="status"></p>
+    </main>
+    <footer class="workspace-footer">
+      <span class="session"><span aria-hidden="true"></span>Local session</span>
+    </footer>
+  </div>
+
+  <template id="feed-template">
+    <section class="feed">
+      <div class="section-heading">
+        <div class="heading-with-count">
+          <h2 class="feed-title">Latest posts</h2>
+          <span class="count post-count" hidden></span>
+          <span class="count unseen-count" hidden></span>
+          <span class="count ignored-count" hidden></span>
+          <span class="count cache-status" hidden>Cached results</span>
+        </div>
+        <div class="feed-controls">
+          <button type="button" class="secondary-button refresh-feed" hidden>Refresh</button>
+          <div class="select-shell filter-shell layout-shell" hidden>
+            <select class="feed-layout" aria-label="Arrange favorite posts">
+              <option value="timeline" selected>Newest first</option>
+              <option value="creators">By creator</option>
+            </select>
+          </div>
+          <div class="select-shell filter-shell">
+            <select class="post-filter" aria-label="Filter by access" disabled>
+              <option value="all">All posts</option>
+              <option value="public">Public</option>
+              <option value="locked">Locked</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="post-controls" hidden>
+        <div class="seen-filters" role="group" aria-label="Show posts by seen status">
+          <button type="button" class="seen-filter" value="all" aria-pressed="true">All</button>
+          <button type="button" class="seen-filter" value="unseen" aria-pressed="false">Unseen</button>
+          <button type="button" class="seen-filter" value="seen" aria-pressed="false">Seen</button>
+        </div>
+        <div class="post-tools">
+          <div class="seen-actions" role="group" aria-label="Change the status of all loaded posts">
+            <button type="button" class="secondary-button mark-feed-seen" title="Mark all loaded posts in this feed as seen">Mark all seen</button>
+            <button type="button" class="secondary-button mark-feed-unseen" title="Mark all loaded posts in this feed as unseen">Mark all unseen</button>
+          </div>
+          <button type="button" class="secondary-button ignore-preview-toggle" aria-expanded="false">Preview ignore rule</button>
+        </div>
+      </div>
+      <form class="rules-form inline-ignore-form" hidden novalidate>
+        <label class="rule-field">
+          <span>Match type</span>
+          <span class="select-shell">
+            <select name="type">
+              <option value="word">Word or phrase</option>
+              <option value="regex">Regular expression</option>
+            </select>
+          </span>
+        </label>
+        <label class="rule-field rule-pattern">
+          <span>Pattern</span>
+          <span class="input-shell">
+            <input name="pattern" placeholder="e.g. The Apothecary Diaries" required maxlength="256" autocomplete="off" spellcheck="false">
+          </span>
+        </label>
+        <button type="submit" class="primary-button" disabled>Add rule</button>
+        <div class="ignore-preview-results" hidden>
+          <p class="ignore-preview-summary" role="status"></p>
+          <ul class="ignore-preview-list" hidden></ul>
+        </div>
+      </form>
+      <p class="feed-notice" role="status" hidden></p>
+      <div class="feed-content" aria-busy="false">
+        <div class="feed-state">
+          <div class="empty-art" aria-hidden="true"><span class="empty-icon"><span class="icon icon-file"></span></span></div>
+          <h3 class="state-title"></h3>
+          <p class="state-message"></p>
+          <button type="button" class="text-button state-action" hidden></button>
+        </div>
+        <div class="post-grid" hidden></div>
+      </div>
+      <p class="visually-hidden feed-announcement" role="status"></p>
+    </section>
+  </template>
+
+  <template id="creator-group-template">
+    <section class="creator-group">
+      <header class="creator-group-heading">
+        <h3></h3>
+        <span class="creator-group-count"></span>
+      </header>
+      <div class="post-grid creator-group-posts"></div>
+    </section>
+  </template>
+
+  <template id="post-template">
+    <article class="post-card">
+      <div class="post-meta">
+        <div class="post-labels">
+          <span class="post-type"></span>
+          <span class="post-seen-status" hidden></span>
+          <span class="post-rule-match" hidden>Matches draft rule</span>
+        </div>
+        <time></time>
+      </div>
+      <h3></h3>
+      <p class="post-author" hidden></p>
+      <p class="post-ignore-reason" hidden></p>
+      <p class="post-preview" hidden></p>
+      <div class="post-footer">
+        <span class="post-access"></span>
+        <div class="post-actions">
+          <button type="button" class="post-action toggle-ignored" aria-expanded="false" hidden>Show post</button>
+          <button type="button" class="post-action toggle-image" aria-expanded="false" hidden>Show image</button>
+          <button type="button" class="post-action toggle-seen" hidden>Mark seen</button>
+          <button type="button" class="post-action ignore-post">Ignore</button>
+          <a target="_blank" rel="noopener noreferrer">Open post <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="post-image" hidden>
+        <img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" aria-hidden="true">
+        <p class="post-image-status" role="status">Loading image…</p>
+      </div>
+    </article>
+  </template>
+  <noscript><p class="noscript">Enable JavaScript to load Patreon posts in Kemono.</p></noscript>
+</body>
+</html>

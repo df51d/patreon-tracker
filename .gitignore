@@ -1,0 +1,10 @@
+**/.zig-cache
+/vault
+**/zig-out
+**/zig-pkg
+/maps
+/empty_maps
+npcs.json
+**/*.tar.gz
+*.db
+**/mipmaps
