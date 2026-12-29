@@ -737,7 +737,8 @@ h1 {
 }
 .secondary-button:hover:enabled, a.secondary-button:hover { border-color: var(--accent-border); color: var(--accent); }
 .secondary-button:disabled { opacity: .6; cursor: wait; }
-.favorites-creators, .favorites-empty { margin-top: 24px; }
+#favorites-feed .feed { margin-top: 0; }
+.favorites-creators { margin-top: 24px; }
 .favorites-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 208px), 1fr));

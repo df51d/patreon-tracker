@@ -324,7 +324,7 @@ exploreFeed.refresh.addEventListener("click", () => {
 favoritesFeed.refresh.hidden = false;
 favoritesFeed.refresh.addEventListener("click", () => loadFavorites(true));
 favoritesFeed.layout.closest(".layout-shell").hidden = false;
-favoritesFeed.layout.value = readStored(favoritesLayoutKey) === "timeline" ? "timeline" : "creators";
+favoritesFeed.layout.value = readStored(favoritesLayoutKey) === "creators" ? "creators" : "timeline";
 favoritesFeed.layout.addEventListener("change", () => {
   writeSaved(favoritesLayoutKey, favoritesFeed.layout.value);
   if (favoritesFeed.posts.length > 0) favoritesFeed.render();
@@ -1257,7 +1257,7 @@ window.addEventListener("storage", (event) => {
     });
   }
   if (event.key === favoritesLayoutKey || event.key === null) {
-    favoritesFeed.layout.value = readStored(favoritesLayoutKey) === "timeline" ? "timeline" : "creators";
+    favoritesFeed.layout.value = readStored(favoritesLayoutKey) === "creators" ? "creators" : "timeline";
     if (favoritesFeed.posts.length > 0) favoritesFeed.render();
   }
 });
