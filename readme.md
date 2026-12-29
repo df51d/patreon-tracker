@@ -2,6 +2,8 @@
 
 Browse Patreon creators and their posts in a local web app or from the terminal.
 
+![Kemono Favorites showing the latest Patreon posts above the saved creators list](docs/favorites.png)
+
 Requires Zig 0.17.0.
 
 ## Web app
